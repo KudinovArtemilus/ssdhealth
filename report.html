@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Диски — {{.Host}}</title>
+    <style>
+        /* Без CSS-переменных и grid: страница должна открываться в IE11 на Windows 7. */
+        body {
+            margin: 0;
+            background: #f3f4f6;
+            color: #1f2933;
+            font: 14px/1.45 "Segoe UI", Arial, sans-serif;
+        }
+
+        .wrap {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 24px 20px 40px;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin: 0 0 4px;
+            font-weight: 600;
+        }
+
+        .meta {
+            color: #616e7c;
+            margin-bottom: 18px;
+        }
+
+        .meta b {
+            color: #1f2933;
+            font-weight: 600;
+        }
+
+        .summary {
+            margin-bottom: 22px;
+        }
+
+        .chip {
+            display: inline-block;
+            padding: 4px 12px;
+            margin: 0 6px 6px 0;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid #d9dde3;
+            font-size: 13px;
+        }
+
+        .chip b {
+            font-weight: 600;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #d9dde3;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .card-head {
+            padding: 14px 18px;
+            border-bottom: 1px solid #eceef1;
+            border-left: 6px solid #8a929b;
+        }
+
+        .card-head.ok {
+            border-left-color: #2e9e5b;
+        }
+
+        .card-head.warn {
+            border-left-color: #d99a00;
+        }
+
+        .card-head.bad {
+            border-left-color: #d64545;
+        }
+
+        .card-head h2 {
+            display: inline;
+            font-size: 17px;
+            font-weight: 600;
+            margin: 0 10px 0 0;
+        }
+
+        .sub {
+            color: #616e7c;
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
+            background: #8a929b;
+            vertical-align: 2px;
+        }
+
+        .badge.ok {
+            background: #2e9e5b;
+        }
+
+        .badge.warn {
+            background: #d99a00;
+        }
+
+        .badge.bad {
+            background: #d64545;
+        }
+
+        .card-body {
+            padding: 16px 18px 6px;
+        }
+
+        .col {
+            display: inline-block;
+            vertical-align: top;
+            margin: 0 26px 14px 0;
+        }
+
+        .gauge {
+            text-align: center;
+            width: 124px;
+        }
+
+        .gauge .label {
+            font-size: 12px;
+            color: #616e7c;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .gauge .hint {
+            font-size: 12px;
+            color: #616e7c;
+        }
+
+        svg .track {
+            stroke: #eceef1;
+        }
+
+        svg .ok {
+            stroke: #2e9e5b;
+        }
+
+        svg .warn {
+            stroke: #d99a00;
+        }
+
+        svg .bad {
+            stroke: #d64545;
+        }
+
+        svg .unk {
+            stroke: #c3c8cf;
+        }
+
+        svg text {
+            font-family: "Segoe UI", Arial, sans-serif;
+            fill: #1f2933;
+        }
+
+        .facts {
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .facts td {
+            padding: 3px 14px 3px 0;
+            vertical-align: top;
+        }
+
+        .facts td:first-child {
+            color: #616e7c;
+            white-space: nowrap;
+        }
+
+        .temp {
+            width: 260px;
+        }
+
+        .temp .bar {
+            position: relative;
+            height: 12px;
+            background: #eceef1;
+            border-radius: 6px;
+            margin: 6px 0 2px;
+        }
+
+        .temp .fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            border-radius: 6px;
+        }
+
+        .temp .mark {
+            position: absolute;
+            top: -4px;
+            bottom: -4px;
+            width: 2px;
+            background: #1f2933;
+        }
+
+        .temp .scale {
+            font-size: 11px;
+            color: #9aa5b1;
+        }
+
+        .temp .scale span {
+            float: right;
+        }
+
+        .fill.ok {
+            background: #2e9e5b;
+        }
+
+        .fill.warn {
+            background: #d99a00;
+        }
+
+        .fill.bad {
+            background: #d64545;
+        }
+
+        .fill.neutral {
+            background: #7b93b0;
+        }
+
+        .findings {
+            list-style: none;
+            margin: 4px 0 14px;
+            padding: 0;
+        }
+
+        .findings li {
+            padding: 5px 10px;
+            margin-bottom: 4px;
+            border-radius: 4px;
+            background: #f6f7f9;
+            border-left: 4px solid #8a929b;
+            font-size: 13px;
+        }
+
+        .findings li.ok {
+            border-left-color: #2e9e5b;
+        }
+
+        .findings li.warn {
+            border-left-color: #d99a00;
+            background: #fff8e6;
+        }
+
+        .findings li.bad {
+            border-left-color: #d64545;
+            background: #fdeeee;
+        }
+
+        .findings li.info {
+            border-left-color: #4a7fc1;
+        }
+
+        .findings .st {
+            font-weight: 700;
+            font-size: 11px;
+            margin-right: 6px;
+        }
+
+        h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 6px 0 8px;
+        }
+
+        .attrs {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            margin-bottom: 14px;
+        }
+
+        .attrs th .en {
+            display: block;
+            font-size: 10px;
+            color: #9aa5b1;
+            font-weight: 400;
+            letter-spacing: .03em;
+        }
+
+        .attrs th {
+            cursor: help;
+            vertical-align: bottom;
+        }
+
+        .attrs th.num {
+            text-align: right;
+        }
+
+        .attrs th {
+            text-align: left;
+            font-weight: 600;
+            color: #616e7c;
+            border-bottom: 1px solid #d9dde3;
+            padding: 4px 6px;
+        }
+
+        .attrs td {
+            border-bottom: 1px solid #f0f1f3;
+            padding: 3px 6px;
+            white-space: nowrap;
+        }
+
+        .attrs td.num {
+            text-align: right;
+            font-family: Consolas, monospace;
+        }
+
+        .attrs tr.key td.name {
+            font-weight: 600;
+        }
+
+        .attrs .en {
+            display: block;
+            font-size: 11px;
+            color: #9aa5b1;
+            font-weight: 400;
+        }
+
+        .gauge {
+            width: 132px;
+        }
+
+        .attrs td.barcell {
+            width: 22%;
+        }
+
+        .attrs td.raw {
+            font-weight: 600;
+        }
+
+        .attrs td.human {
+            color: #3e4c59;
+        }
+
+        .nobar {
+            color: #c3c8cf;
+            font-size: 11px;
+        }
+
+        .abar {
+            position: relative;
+            height: 10px;
+            background: #eceef1;
+            border-radius: 5px;
+        }
+
+        .abar .fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            border-radius: 5px;
+        }
+
+        .abar .mark {
+            position: absolute;
+            top: -3px;
+            bottom: -3px;
+            width: 2px;
+            background: #d64545;
+        }
+
+        .legend {
+            font-size: 12px;
+            color: #616e7c;
+            margin: -6px 0 14px;
+        }
+
+        .legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin: 0 4px 0 10px;
+            vertical-align: -1px;
+        }
+
+        .foot {
+            color: #9aa5b1;
+            font-size: 12px;
+            margin-top: 26px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <h1>Диагностика дисков — {{.Host}}</h1>
+        <div class="meta"><b>{{.OS}}</b> · проверено {{.ScanTime}} · {{.Program}}</div>
+
+        <div class="summary">
+            <span class="chip">Дисков: <b>{{len .Disks}}</b></span>
+            {{with countBy .Disks "OK"}}<span class="chip" style="border-color:#2e9e5b">OK: <b>{{.}}</b></span>{{end}}
+            {{with countBy .Disks "ВНИМАНИЕ"}}<span class="chip" style="border-color:#d99a00">Внимание:
+                <b>{{.}}</b></span>{{end}}
+            {{with countBy .Disks "ЗАМЕНА"}}<span class="chip" style="border-color:#d64545">Замена:
+                <b>{{.}}</b></span>{{end}}
+            {{with countBy .Disks "НЕИЗВЕСТНО"}}<span class="chip">Неизвестно: <b>{{.}}</b></span>{{end}}
+        </div>
+
+        {{range .Disks}}
+        <div class="card">
+            <div class="card-head {{cls .Status}}">
+                <h2>{{.Model}}</h2><span class="badge {{cls .Status}}">{{.Status}}</span>
+                <div class="sub">{{.Device}} · {{.Kind}} · {{f0 .CapacityGB}} ГБ · s/n {{.Serial}} · fw {{.Firmware}} ·
+                    источник: {{.Source}}</div>
+            </div>
+            <div class="card-body">
+
+                {{with ring .HealthPct}}
+                <div class="col gauge">
+                    <svg width="120" height="120" viewBox="0 0 120 120">
+                        <circle class="track" cx="60" cy="60" r="48" fill="none" stroke-width="12" />
+                        {{if not .Empty}}
+                        <circle class="{{.Class}}" cx="60" cy="60" r="48" fill="none" stroke-width="12"
+                            stroke-linecap="round" stroke-dasharray="{{.Dash}}" transform="rotate(-90 60 60)" />{{end}}
+                        <text x="60" y="68" text-anchor="middle" font-size="24" font-weight="600">{{if
+                            .Empty}}?{{else}}{{.Pct}}%{{end}}</text>
+                    </svg>
+                    <div class="label">Состояние</div>
+                    <div class="hint">дефекты и ошибки</div>
+                </div>
+                {{end}}
+
+                {{if ne .Kind "HDD"}}{{with ring .LifeLeftPct}}
+                <div class="col gauge">
+                    <svg width="120" height="120" viewBox="0 0 120 120">
+                        <circle class="track" cx="60" cy="60" r="48" fill="none" stroke-width="12" />
+                        {{if not .Empty}}
+                        <circle class="{{.Class}}" cx="60" cy="60" r="48" fill="none" stroke-width="12"
+                            stroke-linecap="round" stroke-dasharray="{{.Dash}}" transform="rotate(-90 60 60)" />{{end}}
+                        <text x="60" y="68" text-anchor="middle" font-size="24" font-weight="600">{{if
+                            .Empty}}?{{else}}{{.Pct}}%{{end}}</text>
+                    </svg>
+                    <div class="label">Ресурс</div>
+                    <div class="hint">износ памяти</div>
+                </div>
+                {{end}}{{end}}
+
+                <div class="col">
+                    <div class="temp">
+                        <h3>Температура: {{.TempC}}°C</h3>
+                        {{with tempBar .TempC .TempWarnC}}
+                        <div class="bar">
+                            <div class="fill {{.Class}}" style="width:{{f1 .W}}%"></div>
+                            <div class="mark" style="left:{{f1 .WarnW}}%" title="порог"></div>
+                        </div>
+                        {{end}}
+                        <div class="scale">0°C<span>80°C</span></div>
+                        <div class="scale">чёрная отметка — порог {{.TempWarnC}}°C для {{.Kind}}</div>
+                    </div>
+
+                    <table class="facts" style="margin-top:12px">
+                        <tr>
+                            <td>Наработка</td>
+                            <td>{{hoursText .PowerOnH}}</td>
+                        </tr>
+                        {{if .PowerCycles}}<tr>
+                            <td>Включений</td>
+                            <td>{{.PowerCycles}}</td>
+                        </tr>{{end}}
+                        {{if .UnsafeShutdowns}}<tr>
+                            <td>Отключений с парковкой</td>
+                            <td>{{.UnsafeShutdowns}}</td>
+                        </tr>{{end}}
+                        {{if .WrittenTB}}<tr>
+                            <td>Записано</td>
+                            <td>{{f1 .WrittenTB}} ТБ{{if .WrittenGBPerDay}} · ≈ {{f0 .WrittenGBPerDay}} ГБ/сутки{{end}}
+                            </td>
+                        </tr>{{end}}
+                        {{if .ReadTB}}<tr>
+                            <td>Прочитано</td>
+                            <td>{{f1 .ReadTB}} ТБ</td>
+                        </tr>{{end}}
+                        {{if ge .YearsLeft 0.0}}<tr>
+                            <td>Прогноз до 10% ресурса</td>
+                            <td><b>{{years .YearsLeft}}</b> при текущей нагрузке</td>
+                        </tr>{{end}}
+                        {{if .InterfaceMax}}<tr>
+                            <td>Интерфейс</td>
+                            <td>{{.InterfaceCurrent}} (диск умеет {{.InterfaceMax}})</td>
+                        </tr>{{end}}
+                        {{if .Trim}}<tr>
+                            <td>TRIM</td>
+                            <td>{{if deref .Trim}}поддерживается{{else}}нет{{end}}</td>
+                        </tr>{{end}}
+                    </table>
+                </div>
+
+                {{if .Findings}}
+                <ul class="findings">
+                    {{range .Findings}}<li class="{{cls .Status}}"><span class="st">{{.Status}}</span>{{.Message}}</li>
+                    {{end}}
+                </ul>
+                {{else}}
+                <ul class="findings">
+                    <li class="ok"><span class="st">OK</span>Проблем не найдено</li>
+                </ul>
+                {{end}}
+
+                {{if .Attributes}}
+                <h3>SMART-атрибуты</h3>
+                <div class="legend">
+                    <b>Показание</b> — настоящее число: часы, градусы, количество ошибок. Обычно смотрят именно его.
+                    <b>Оценка</b> — условный балл производителя (100 или 200 — отлично), при ухудшении падает; это не
+                    проценты.
+                    <b>Худшая</b> — минимальная оценка за всё время («—» — ещё не измерялась).
+                    <b>Порог отказа</b> — если оценка до него дошла, диск сам считает себя неисправным.
+                    <b>Запас до отказа</b> есть только у атрибутов с порогом. Наведите мышь на заголовок колонки — будет
+                    подсказка.
+                    <i style="background:#2e9e5b"></i>запас есть<i style="background:#d99a00"></i>близко к порогу<i
+                        style="background:#d64545"></i>порог пройден
+                </div>
+                <table class="attrs">
+                    <tr>
+                        <th class="num" title="Номер атрибута по стандарту SMART">№<span class="en">ID</span></th>
+                        <th title="Что измеряет атрибут">Параметр<span class="en">Attribute</span></th>
+                        <th class="num" title="Настоящее число: часы, градусы, количество ошибок">Показание<span
+                                class="en">RAW</span></th>
+                        <th title="Показание в понятных единицах">В единицах<span class="en">&nbsp;</span></th>
+                        <th class="num"
+                            title="Условный балл производителя: 100 или 200 — отлично, при ухудшении падает">Оценка<span
+                                class="en">VALUE</span></th>
+                        <th class="num" title="Худшая оценка за всё время; «—» — ещё не измерялась">Худшая<span
+                                class="en">WORST</span></th>
+                        <th class="num" title="Если оценка дошла до порога, диск сам считает себя неисправным">Порог
+                            отказа<span class="en">THRESH</span></th>
+                        <th title="Сколько оценке осталось до порога отказа">Запас до отказа<span
+                                class="en">&nbsp;</span></th>
+                    </tr>
+                    {{range .Attributes}}{{$b := attrBar .}}
+                    <tr{{if isKey .ID}} class="key" {{end}}>
+                        <td class="num">{{.ID}}</td>
+                        <td class="name">{{.NameRu}}<span class="en">{{.Name}}</span></td>
+                        <td class="num raw">{{.Raw.Value}}</td>
+                        <td class="human">{{rawText .}}</td>
+                        <td class="num">{{.Value}}</td>
+                        <td class="num">{{worstText .Worst}}</td>
+                        <td class="num">{{if .Thresh}}{{.Thresh}}{{else}}—{{end}}</td>
+                        <td class="barcell">{{if .Thresh}}<div class="abar">
+                                <div class="fill {{$b.Class}}" style="width:{{f1 $b.ValueW}}%"></div>
+                                <div class="mark" style="left:{{f1 $b.ThreshW}}%"></div>
+                            </div>{{else}}<span class="nobar">порога нет</span>{{end}}</td>
+                        </tr>{{end}}
+                </table>
+                {{end}}
+            </div>
+        </div>
+        {{end}}
+
+        <div class="foot">
+            Две независимые оценки. <b>Ресурс</b> — плановый износ флэш-памяти SSD (как пробег у машины).
+            <b>Состояние</b> — дефекты: 100% минус штрафы за переназначенные и нестабильные сектора, неисправимые
+            ошибки, сбои механики; износ сюда не входит.
+            Итоговый статус учитывает обе. SMART хорошо показывает износ и деградацию, но не предсказывает внезапный
+            отказ контроллера.
+            Жирным в таблице выделены атрибуты, которые участвуют в оценке.
+        </div>
+    </div>
+</body>
+
+</html>
